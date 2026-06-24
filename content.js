@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   YouTube Focus — content script.
+   Tacit — content script.
 
    Слои:
    1. «Намерение» — булевы опции → классы на <html>, скрытие в CSS.
@@ -193,7 +193,7 @@ function filterFeedList() {
 
   if (state.allow.length === 0) {
     items.forEach((i) => { i.style.display = 'none'; });
-    ensureHint('YouTube Focus · режим «Список»: добавь каналы или слова в «Всегда оставлять» (иконка расширения) — и подходящие видео появятся здесь.');
+    ensureHint('Tacit · режим «Список»: добавь каналы или слова в «Всегда оставлять» (иконка расширения) — и подходящие видео появятся здесь.');
     return;
   }
   let kept = 0;
@@ -203,7 +203,7 @@ function filterFeedList() {
     item.style.display = keep ? '' : 'none';
     if (keep) kept++;
   });
-  ensureHint(kept === 0 ? 'YouTube Focus · совпадений с белым списком пока нет. Листай вниз или добавь ещё каналы/слова.' : null);
+  ensureHint(kept === 0 ? 'Tacit · совпадений с белым списком пока нет. Листай вниз или добавь ещё каналы/слова.' : null);
 }
 
 /* ---------- Режим «ИИ» (локальный CLIP по обложкам) --------- */
@@ -295,7 +295,7 @@ function fallbackNoAI() {
   document.documentElement.classList.remove('ytf-ai-active');
   if (state.allow.length) { filterFeedList(); return; }
   resetFeedMarkers();
-  ensureHint('YouTube Focus · не удалось запустить локальную модель (нужен WebGPU). Показана вся лента — попробуй «Скачать/включить ИИ» в настройках или режим «Список».');
+  ensureHint('Tacit · не удалось запустить локальную модель (нужен WebGPU). Показана вся лента — попробуй «Скачать/включить ИИ» в настройках или режим «Список».');
 }
 
 function updateAiHint() {

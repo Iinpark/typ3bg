@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Focus — без отвлекающих факторов",
+  "name": "Tacit — YouTube без отвлекающих факторов",
   "version": "2.0.0",
   "description": "Убирает алгоритмические отвлекалки YouTube и фильтрует ленту по обложкам локальным ИИ (CLIP/WebGPU, работает в любом браузере) или по белому списку.",
   "icons": {
@@ -10,7 +10,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "YouTube Focus",
+    "default_title": "Tacit",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

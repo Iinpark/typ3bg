@@ -1,8 +1,10 @@
 <div align="center">
 
-# YouTube Focus
+# Tacit
 
 **Distraction-free YouTube with a 100% local AI.**
+
+<sub>*tacit* — unspoken, working silently · codename `typ3bg`</sub>
 
 Runs its own CLIP model on **WebGPU**, learns your taste from 👍/👎, pulls **setlists** out of descriptions & comments, and reverse-engineers **DJ sets into BPM + key (Camelot) maps** — all on-device. No cloud, no tracking, no account.
 
@@ -14,7 +16,7 @@ Runs its own CLIP model on **WebGPU**, learns your taste from 👍/👎, pulls *
 
 <br/>
 
-![YouTube Focus — live setlist with BPM and key](docs/setlist-hud.png)
+![Tacit — live setlist with BPM and key](docs/setlist-hud.png)
 
 </div>
 

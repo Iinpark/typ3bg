@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   YouTube Focus — service worker (роутер).
+   Tacit — service worker (роутер).
    В SW нет WebGPU, поэтому LLM крутится в offscreen-документе.
    Здесь — создание offscreen, маршрутизация classify/warmup/status
    между content.js / popup и offscreen, кэш статуса модели.
