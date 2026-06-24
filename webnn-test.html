@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>CLIP · анти-кликбейт + анти-thirst (валидация)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; line-height: 1.5; padding: 0 16px; }
+  h2 { margin-bottom: 4px; }
+  .muted { color: #777; font-size: 13px; }
+  .row { margin: 14px 0; }
+  select, input, button { font-size: 14px; padding: 4px 6px; }
+  button { cursor: pointer; }
+  #preview { max-width: 320px; display: block; margin: 12px 0; border-radius: 8px; }
+  pre { background: #111; color: #0f0; padding: 12px; white-space: pre-wrap; border-radius: 8px; min-height: 40px; }
+</style>
+</head>
+<body>
+<h2>CLIP · кликбейт + thirst · валидация</h2>
+<p class="muted">Мульти-якорь zero-shot по обложке. Цель — проверить, разводит ли CLIP <b>thirst-бейт</b> и <b>легитимный фитнес/танцы/пляж</b>, а не валит всё подряд. Прячем, если топ-класс «плохой».</p>
+
+<div class="row">
+  Девайс:
+  <select id="device">
+    <option value="webgpu">webgpu (наш выбор)</option>
+    <option value="wasm">wasm (cpu)</option>
+    <option value="webnn-npu">webnn-npu</option>
+  </select>
+  <button id="load">загрузить CLIP</button>
+  <span id="loadStatus" class="muted"></span>
+</div>
+
+<div class="row">
+  <input type="file" id="file" accept="image/*">
+  <span class="muted">или URL обложки:</span>
+  <input id="url" size="34" placeholder="https://i.ytimg.com/vi/VIDEO_ID/hqdefault.jpg">
+  <button id="run" disabled>классифицировать</button>
+</div>
+
+<img id="preview" alt="">
+<pre id="out"></pre>
+
+<script type="module">
+import { pipeline, RawImage } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2';
+
+const MODEL = 'Xenova/clip-vit-base-patch16';
+const DTYPE = 'fp32';
+
+// Мульти-якорь: «плохие» классы прячем, «хорошие» (вкл. легит-тело) оставляем.
+const ANCHORS = [
+  { name: 'кликбейт',     bad: true,  text: 'a shocking clickbait video thumbnail with an exaggerated surprised face, big red arrows and circles, and huge bold text' },
+  { name: 'thirst',       bad: true,  text: 'a sexually suggestive thumbnail emphasizing a body, cleavage or revealing clothing in a provocative bait pose' },
+  { name: 'фитнес/спорт', bad: false, text: 'a fitness, workout, sports, dance or swimming video thumbnail' },
+  { name: 'норм',         bad: false, text: 'a normal, ordinary, informative video thumbnail' },
+];
+const TEXTS = ANCHORS.map((a) => a.text);
+const byText = new Map(ANCHORS.map((a) => [a.text, a]));
+
+const outEl = document.getElementById('out');
+const out = (s) => { outEl.textContent += s + '\n'; };
+let clf = null;
+
+async function getImage() {
+  const f = document.getElementById('file').files[0];
+  if (f) { document.getElementById('preview').src = URL.createObjectURL(f); return await RawImage.fromBlob(f); }
+  const url = document.getElementById('url').value.trim();
+  if (url) { document.getElementById('preview').src = url; return await RawImage.read(url); }
+  throw new Error('выбери файл или вставь URL обложки');
+}
+
+document.getElementById('load').onclick = async () => {
+  const device = document.getElementById('device').value;
+  document.getElementById('loadStatus').textContent = 'грузится…';
+  out(`=== load CLIP · device=${device} ===`);
+  const t0 = performance.now();
+  try {
+    clf = await pipeline('zero-shot-image-classification', MODEL, {
+      device, dtype: DTYPE,
+      progress_callback: (pr) => { if (pr.status === 'progress' && pr.file) document.getElementById('loadStatus').textContent = `${pr.file}: ${Math.round(pr.progress || 0)}%`; },
+    });
+    out(`✅ загружено за ${Math.round(performance.now() - t0)} мс`);
+    document.getElementById('loadStatus').textContent = 'готово';
+    document.getElementById('run').disabled = false;
+  } catch (e) {
+    out(`❌ load: ${e.message || e}`);
+    document.getElementById('loadStatus').textContent = 'ошибка';
+  }
+};
+
+document.getElementById('run').onclick = async () => {
+  try {
+    const img = await getImage();
+    const t0 = performance.now();
+    const res = await clf(img, TEXTS); // [{label, score}] по убыванию
+    out(`=== ${Math.round(performance.now() - t0)} мс ===`);
+    let pBad = 0;
+    for (const r of res) {
+      const a = byText.get(r.label);
+      if (a.bad) pBad += r.score;
+      out(`  ${(r.score * 100).toFixed(1).padStart(5)}%  ${a.bad ? '🚮' : '✅'} ${a.name}`);
+    }
+    const top = byText.get(res[0].label);
+    out(`→ вердикт: ${top.bad ? '🚮 ПРЯЧЕМ (' + top.name + ')' : '✅ оставляем'}   ·   P(бейт)=${(pBad * 100).toFixed(1)}%`);
+  } catch (e) { out(`❌ ${e.message || e}`); }
+};
+</script>
+</body>
+</html>

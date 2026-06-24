@@ -1,0 +1,121 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f0f;
+  --card: #1c1c1c;
+  --line: #2c2c2c;
+  --text: #f1f1f1;
+  --muted: #a0a0a0;
+  --accent: #ff0033;
+  --green: #2ec27e;
+  --amber: #e0a106;
+  --red: #ff4d4d;
+}
+
+body {
+  width: 340px;
+  font-family: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 14px 14px 12px;
+}
+
+.hidden { display: none !important; }
+
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.logo {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); position: relative; flex: none;
+}
+.logo::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid #fff; }
+.logo::before { content: ""; position: absolute; left: 16px; top: 16px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+
+h1 { font-size: 15px; font-weight: 600; }
+.head-text p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+.block { margin-bottom: 16px; }
+.block h2 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); font-weight: 600; margin-bottom: 8px;
+}
+
+/* сегментированный переключатель режима */
+.seg {
+  display: flex; gap: 4px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 9px; padding: 3px; margin-bottom: 10px;
+}
+.seg button {
+  flex: 1; padding: 7px 4px; border: none; border-radius: 6px;
+  background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.seg button:hover { color: var(--text); }
+.seg button.active { background: var(--accent); color: #fff; }
+
+/* блок ИИ и списков */
+#ai, #lists { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-title { font-size: 12px; }
+.field-hint { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.ai-about { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.ai-about b { color: var(--text, inherit); font-weight: 600; }
+
+textarea {
+  width: 100%; resize: vertical; min-height: 44px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 9px; font-size: 12px; font-family: inherit; line-height: 1.4;
+}
+textarea:focus { outline: none; border-color: #555; }
+textarea::placeholder { color: #666; }
+
+/* статус модели */
+.ai-status { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+.ai-status .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted);
+}
+.ai-status.is-available .dot { background: var(--green); }
+.ai-status.is-downloading .dot,
+.ai-status.is-downloadable .dot { background: var(--amber); }
+.ai-status.is-unavailable .dot { background: var(--red); }
+
+.ghost {
+  align-self: flex-start; padding: 6px 11px; font-size: 11.5px;
+  background: transparent; color: var(--text);
+  border: 1px solid var(--line); border-radius: 7px; cursor: pointer;
+  transition: border-color .15s;
+}
+.ghost:hover { border-color: #555; }
+
+/* список переключателей */
+ul { list-style: none; }
+.row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 2px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+li:last-child .row { border-bottom: none; }
+.text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.title { font-size: 13px; line-height: 1.2; }
+.desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+.row input { display: none; }
+.switch {
+  flex: none; width: 38px; height: 22px; border-radius: 22px;
+  background: #555; position: relative; transition: background .15s ease;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s ease;
+}
+.row input:checked ~ .switch { background: var(--accent); }
+.row input:checked ~ .switch::after { transform: translateX(16px); }
+
+footer { margin-top: 4px; }
+#reset {
+  width: 100%; padding: 9px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted);
+  border-radius: 8px; font-size: 12px; cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+#reset:hover { color: var(--text); border-color: #444; }

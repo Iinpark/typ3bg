@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+  <!-- Sandbox-страница: свой CSP с 'unsafe-eval' → embind (new Function) в essentia работает.
+       wasm приходит ArrayBuffer'ом от offscreen (Module.wasmBinary), фетча тут нет. -->
+  <script src="lib/essentia-wasm.web.js"></script>
+  <script src="lib/essentia.js-core.js"></script>
+  <script src="essentia-sandbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+/* ============================================================
+   YouTube Focus — правила скрытия.
+   Класс на <html> присутствует  →  блок скрыт.
+   Лента на главной — отдельная логика (ytf-feed-*, ytf-ai-*).
+   ============================================================ */
+
+/* --- Главная, режим «Скрыть полностью» ----------------------- */
+html.ytf-feed-hide ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html.ytf-feed-hide ytd-browse[page-subtype="home"] #chips-wrapper,
+html.ytf-feed-hide ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer {
+  display: none !important;
+}
+
+/* --- Главная, режимы «ИИ» и «Список» ------------------------- */
+/* Убираем алгоритмические полки и чипсы; отдельные видео в сетке
+   фильтрует content.js (по ИИ или белому списку). */
+html.ytf-feed-filter ytd-browse[page-subtype="home"] ytd-rich-section-renderer,
+html.ytf-feed-filter ytd-browse[page-subtype="home"] #chips-wrapper,
+html.ytf-feed-filter ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer {
+  display: none !important;
+}
+
+/* В режиме «ИИ» лента видна сразу; модель классифицирует в фоне и
+   прячем только то, что она пометила слопом (data-ytf-ai="hide").
+   Неоценённые и одобренные остаются на месте — нет пустого экрана. */
+html.ytf-ai-active:not(.ytf-debug) ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-ytf-ai="hide"] {
+  display: none !important;
+}
+
+/* --- Режим отладки: не прячем, а помечаем вердикт ------------ */
+html.ytf-debug ytd-browse[page-subtype="home"] ytd-rich-item-renderer { position: relative; }
+html.ytf-ai-active.ytf-debug ytd-browse[page-subtype="home"] ytd-rich-item-renderer[data-ytf-ai="hide"] {
+  opacity: .45;
+  outline: 2px dashed #e74c3c;
+  outline-offset: -2px;
+}
+.ytf-badge {
+  position: absolute; top: 6px; left: 6px; z-index: 60;
+  font: 600 11px/1.35 system-ui, sans-serif;
+  padding: 2px 6px; border-radius: 6px;
+  background: rgba(0, 0, 0, .82); color: #fff;
+  pointer-events: none; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+.ytf-badge[data-k="hide"] { background: rgba(192, 57, 43, .92); }
+.ytf-badge[data-k="keep"] { background: rgba(39, 174, 96, .88); }
+#ytf-stats {
+  position: fixed; bottom: 12px; left: 12px; z-index: 99999;
+  background: rgba(0, 0, 0, .86); color: #4ade80;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, monospace;
+  padding: 8px 11px; border-radius: 8px;
+  white-space: pre-wrap; max-width: 340px; pointer-events: auto;
+}
+#ytf-stats .ytf-reset {
+  display: block; margin-top: 6px; font-size: 11px; cursor: pointer;
+  background: rgba(231, 76, 60, .25); color: #ffd9cc;
+  border: 1px solid rgba(231, 76, 60, .5); border-radius: 5px; padding: 2px 6px;
+}
+
+/* --- 👍/👎 на плитке (видны при наведении) ------------------- */
+html.ytf-ai-active ytd-browse[page-subtype="home"] ytd-rich-item-renderer { position: relative; }
+.ytf-vote {
+  /* left, не right: справа YouTube при наведении рисует свои оверлеи
+     (🕐 «смотреть позже», ☰ «в очередь») — голосовалка с ними сталкивалась */
+  position: absolute; top: 6px; left: 6px; z-index: 70;
+  display: flex; gap: 4px; opacity: 0; transition: opacity .12s;
+}
+ytd-rich-item-renderer:hover .ytf-vote { opacity: 1; }
+.ytf-vote button {
+  font-size: 15px; line-height: 1; padding: 3px 6px;
+  border: none; border-radius: 6px; cursor: pointer;
+  background: rgba(0, 0, 0, .72);
+}
+.ytf-vote button:hover { background: rgba(0, 0, 0, .92); transform: scale(1.12); }
+
+/* --- Тема «Телеметрия»: белая дуга со скроллом вдоль кривой ----- */
+#ytf-setlist.ytf-sl-tel {
+  position: relative;
+  margin: 12px 0 16px; border-radius: 8px; overflow: hidden;
+  background: #000; border: 1px solid rgba(255, 255, 255, .1);
+  padding: 4px 0 2px; cursor: grab;
+}
+#ytf-setlist.ytf-sl-tel:active { cursor: grabbing; }
+.ytf-tel-dj {
+  position: absolute; top: 8px; left: 14px; pointer-events: none;
+  font: 700 12px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 1.5px; color: #fff; opacity: .9; text-shadow: 0 0 8px rgba(0, 0, 0, .9);
+}
+.ytf-tel-svg { display: block; touch-action: none; }
+.ytf-tel-full { fill: none; stroke: #fff; stroke-width: 1; opacity: .22; }
+.ytf-tel-done { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .9; stroke-linecap: round; }
+.ytf-tel-nm { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: 1px; transition: fill .35s ease, font-size .25s ease; }
+.ytf-tel-tm { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 300; font-size: 10px; letter-spacing: .5px; transition: fill .35s ease; }
+.ytf-tel-svg circle { transition: fill-opacity .3s ease, stroke-opacity .3s ease; }
+
+/* --- Тема «HUD»: красный ретрофутуризм на чёрном (setlist.js) ---
+   Монохром-красный моно-шрифт на чёрном. Активный трек = просто ярче. */
+#ytf-setlist.ytf-sl-hud {
+  --hud: #ff2d20;  /* setlist.js подменяет под цвет обложки (палитра-привязка) */
+  --hud-dim: color-mix(in srgb, var(--hud) 66%, transparent);
+  --hud-line: color-mix(in srgb, var(--hud) 38%, transparent);
+  margin: 12px 0 16px; border-radius: 6px; overflow: hidden;
+  background: #000; border: 1px solid var(--hud-line); color: var(--hud-dim);
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, monospace;
+}
+.ytf-sl-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 9px 14px; cursor: pointer; text-align: left;
+  background: none; border: none; color: var(--hud); font-family: inherit;
+}
+.ytf-sl-title { font-size: 12px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }
+.ytf-sl-count { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.ytf-sl-now {
+  display: none; flex: 1 1 auto; min-width: 0; text-align: right;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--hud-dim);
+}
+#ytf-setlist.ytf-sl-collapsed .ytf-sl-now { display: block; }   /* имя главы в свёрнутом виде */
+.ytf-sl-caret { margin-left: auto; font-size: 12px; opacity: .8; transition: transform .15s; }
+#ytf-setlist.ytf-sl-collapsed .ytf-sl-now ~ .ytf-sl-caret { margin-left: 8px; }
+#ytf-setlist.ytf-sl-collapsed .ytf-sl-caret { transform: rotate(-90deg); }
+
+.ytf-sl-strip {
+  display: flex; gap: 8px; padding: 0 14px 14px;
+  overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.ytf-sl-strip::-webkit-scrollbar { display: none; }
+#ytf-setlist.ytf-sl-collapsed .ytf-sl-strip { display: none; }
+
+.ytf-sl-chip {
+  position: relative; flex: 0 0 auto; width: 132px; min-height: 70px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 9px 11px 13px; cursor: pointer; text-align: left; font-family: inherit;
+  border: 1px solid var(--hud-line); border-radius: 4px;
+  background: none; color: var(--hud-dim);
+  transition: width .34s cubic-bezier(.22, .61, .36, 1), border-color .16s, color .16s, box-shadow .2s;
+}
+.ytf-sl-dj {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--hud); opacity: .92;
+  margin-top: auto;
+}
+.ytf-sl-dj:empty { display: none; }
+
+/* Гармоничность перехода — красим только Camelot-токен (не весь квадрат) */
+.ytf-dj-cam.ytf-dj-smooth { color: #19ff6a; }   /* плавный переход */
+.ytf-dj-cam.ytf-dj-jump { color: #ff9f1a; }     /* скачок / смена энергии */
+.ytf-sl-chip:hover { border-color: var(--hud); color: var(--hud); }
+.ytf-sl-idx { font-size: 9px; letter-spacing: .16em; opacity: .7; }
+.ytf-sl-time { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: inherit; }
+.ytf-sl-name {
+  font-size: 11px; line-height: 1.3; text-transform: uppercase; color: inherit;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ytf-sl-prog { position: absolute; left: 11px; right: 11px; bottom: 6px; height: 2px; background: color-mix(in srgb, var(--hud) 18%, transparent); opacity: 0; }
+.ytf-sl-prog b { display: block; height: 100%; width: 0; background: var(--hud); transition: width .25s linear; }
+
+/* Активная карточка — ярче, шире и с полным названием в одну строку */
+.ytf-sl-chip.ytf-sl-active {
+  border-color: var(--hud); color: var(--hud);
+  box-shadow: 0 0 0 1px var(--hud), 0 0 14px color-mix(in srgb, var(--hud) 25%, transparent);
+  animation: ytf-sl-ignite .45s ease both;
+}
+.ytf-sl-chip.ytf-sl-active .ytf-sl-name { display: block; -webkit-line-clamp: unset; white-space: nowrap; }
+.ytf-sl-chip.ytf-sl-active .ytf-sl-prog { opacity: 1; }
+@keyframes ytf-sl-ignite {
+  0%   { box-shadow: 0 0 0 1px var(--hud), 0 0 2px transparent; }
+  55%  { box-shadow: 0 0 0 1px var(--hud), 0 0 24px color-mix(in srgb, var(--hud) 50%, transparent); }
+  100% { box-shadow: 0 0 0 1px var(--hud), 0 0 14px color-mix(in srgb, var(--hud) 25%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ytf-sl-chip { transition: none; }
+  .ytf-sl-chip.ytf-sl-active { animation: none; }
+}
+
+/* Подсказка/статус в ленте (вставляется content.js) */
+#ytf-empty-hint {
+  flex-basis: 100%;
+  width: 100%;
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--yt-spec-text-secondary, #aaaaaa);
+  border: 1px dashed rgba(128, 128, 128, .4);
+  border-radius: 12px;
+}
+
+/* --- Чистый чёрный (OLED) фон ---------------------------------
+   Переопределяем фоновые переменные YouTube. Только в тёмной теме
+   (html[dark]) — иначе на светлой получился бы чёрный фон с тёмным текстом. */
+html.ytf-oled[dark] {
+  --yt-spec-base-background: #000 !important;
+  --yt-spec-raised-background: #000 !important;
+  --yt-spec-menu-background: #0a0a0a !important;
+  --yt-spec-general-background-a: #000 !important;
+  --yt-spec-general-background-b: #000 !important;
+  --yt-spec-general-background-c: #000 !important;
+  --yt-spec-brand-background-primary: #000 !important;
+  --yt-spec-brand-background-solid: #000 !important;
+  --yt-spec-10-percent-layer: rgba(255, 255, 255, .08) !important;
+  background: #000 !important;
+}
+html.ytf-oled[dark] body,
+html.ytf-oled[dark] ytd-app,
+html.ytf-oled[dark] #content.ytd-app,
+html.ytf-oled[dark] ytd-watch-flexy,
+html.ytf-oled[dark] #masthead-container,
+html.ytf-oled[dark] ytd-masthead,
+html.ytf-oled[dark] #chips-wrapper,
+html.ytf-oled[dark] ytd-mini-guide-renderer,
+html.ytf-oled[dark] #guide-content,
+html.ytf-oled[dark] tp-yt-app-drawer {
+  background: #000 !important;
+}
+
+/* --- Похожие видео и автоплей сбоку от плеера ----------------- */
+html.ytf-hide-sidebar #secondary.ytd-watch-flexy,
+html.ytf-hide-sidebar ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+/* --- Комментарии под видео ----------------------------------- */
+html.ytf-hide-comments #comments,
+html.ytf-hide-comments ytd-comments {
+  display: none !important;
+}
+
+/* --- Shorts (везде: лента, поиск, меню) ---------------------- */
+html.ytf-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.ytf-hide-shorts ytd-reel-shelf-renderer,
+html.ytf-hide-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.ytf-hide-shorts ytd-video-renderer:has(a[href^="/shorts"]),
+html.ytf-hide-shorts ytd-grid-video-renderer:has(a[href^="/shorts"]),
+html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]) {
+  display: none !important;
+}
+
+/* --- Подсказки в конце видео (end screen) -------------------- */
+html.ytf-hide-endcards .ytp-ce-element,
+html.ytf-hide-endcards .ytp-endscreen-content,
+html.ytf-hide-endcards .ytp-ce-covering-overlay {
+  display: none !important;
+}
+
+/* --- Карточки-подсказки (info cards, «i») -------------------- */
+html.ytf-hide-infocards .ytp-cards-teaser,
+html.ytf-hide-infocards .iv-branding {
+  display: none !important;
+}
+
+/* --- Автопревью при наведении -------------------------------- */
+html.ytf-hide-hoverpreview ytd-video-preview,
+html.ytf-hide-hoverpreview #video-preview {
+  display: none !important;
+}
+
+/* --- Счётчик уведомлений ------------------------------------- */
+html.ytf-hide-notifications ytd-notification-topbar-button-renderer .yt-spec-icon-badge-shape__badge,
+html.ytf-hide-notifications #notification-count {
+  display: none !important;
+}
+
+/* --- Чат прямых трансляций ----------------------------------- */
+html.ytf-hide-livechat #chat.ytd-watch-flexy,
+html.ytf-hide-livechat ytd-live-chat-frame {
+  display: none !important;
+}
+
+/* --- Товары / мерч / билеты под видео ------------------------ */
+html.ytf-hide-merch ytd-merch-shelf-renderer,
+html.ytf-hide-merch #clarify-box.ytd-watch-flexy {
+  display: none !important;
+}

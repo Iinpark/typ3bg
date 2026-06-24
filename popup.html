@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="logo"></div>
+    <div class="head-text">
+      <h1>YouTube Focus</h1>
+      <p>Фокус вместо алгоритма — всё локально</p>
+    </div>
+  </header>
+
+  <section class="block">
+    <h2>Главная страница</h2>
+    <div class="seg" id="feedMode">
+      <button type="button" data-mode="hide">Скрыть</button>
+      <button type="button" data-mode="ai">ИИ</button>
+      <button type="button" data-mode="curated">Список</button>
+      <button type="button" data-mode="show">Все</button>
+    </div>
+
+    <div id="ai">
+      <p class="ai-about">Локальная модель оценивает <b>обложки</b> и прячет кликбейт прямо в ленте. Дальше подстраивается под тебя по <b>👍/👎</b> на видео. Музыку не трогает. Точные правила — в списках ниже.</p>
+      <div class="ai-status" id="aiStatus">
+        <span class="dot"></span><span class="ai-status-text">Проверяю модель…</span>
+      </div>
+      <button id="aiSetup" type="button" class="ghost">Скачать и включить модель</button>
+    </div>
+
+    <div id="lists">
+      <label class="field">
+        <span class="field-title">Всегда оставлять</span>
+        <span class="field-hint">Каналы или слова, по одному в строке. Сильнее ИИ — эти видео видно всегда.</span>
+        <textarea id="allowList" rows="2" spellcheck="false" placeholder="Лекториум&#10;lofi"></textarea>
+      </label>
+      <label class="field">
+        <span class="field-title">Всегда прятать</span>
+        <span class="field-hint">Стоп-слова. Сильнее ИИ — эти видео скрыты всегда.</span>
+        <textarea id="blockList" rows="2" spellcheck="false" placeholder="реакция&#10;слив"></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Переключатели</h2>
+    <ul id="toggles"></ul>
+  </section>
+
+  <section class="block">
+    <h2>🎬 Оформление глав</h2>
+    <div class="seg" id="setlistTheme">
+      <button type="button" data-theme="telemetry">Телеметрия</button>
+      <button type="button" data-theme="hud">HUD</button>
+    </div>
+    <p class="field-hint" style="margin-top:8px">Телеметрия — белая дуга в стиле трансляции. HUD — приборная панель, цвет берётся с обложки.</p>
+  </section>
+
+  <footer>
+    <button id="reset" type="button">Сбросить настройки</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

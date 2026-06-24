@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Focus — без отвлекающих факторов",
+  "version": "2.0.0",
+  "description": "Убирает алгоритмические отвлекалки YouTube и фильтрует ленту по обложкам локальным ИИ (CLIP/WebGPU, работает в любом браузере) или по белому списку.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "YouTube Focus",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "offscreen"],
+  "host_permissions": [
+    "https://huggingface.co/*",
+    "https://*.huggingface.co/*",
+    "https://*.ytimg.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.ytimg.com;",
+    "sandbox": "sandbox allow-scripts; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "sandbox": {
+    "pages": ["essentia-sandbox.html"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "css": ["content.css"],
+      "js": ["content.js", "setlist.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

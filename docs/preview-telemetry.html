@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; padding: 22px; background: #000; }
+  #ytf-setlist.ytf-sl-tel { position: relative; display: inline-block; width: 1000px; border-radius: 8px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.1); padding: 4px 0 2px; }
+  .ytf-tel-svg { display: block; }
+  .ytf-tel-full { fill: none; stroke: #fff; stroke-width: 1; opacity: .22; }
+  .ytf-tel-done { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .9; stroke-linecap: round; }
+  .ytf-tel-nm { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 600; letter-spacing: 1px; }
+  .ytf-tel-tm { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 300; font-size: 10px; letter-spacing: .5px; }
+  .ytf-tel-dj { position: absolute; top: 8px; left: 14px; font: 700 12px/1.2 ui-monospace, Menlo, monospace; letter-spacing: 1.5px; color: #fff; opacity: .9; }
+  .ytf-dj-cam.ytf-dj-jump { color: #ff9f1a; }
+  .ytf-dj-cam.ytf-dj-smooth { color: #19ff6a; }
+</style></head>
+<body>
+  <div id="ytf-setlist" class="ytf-sl-tel"></div>
+<script>
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const el = (t, a) => { const e = document.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const entries = [
+    { label: 'GLIDING THROUGH', sec: 0 },
+    { label: 'GUSTAVO BRAVETTI & DAVID AMO', sec: 112 },
+    { label: 'FRED AGAIN.. & SKRILLEX', sec: 308 },
+    { label: 'KNOCK KNOCK', sec: 610 },
+    { label: 'BABY (FOUR TET REMIX)', sec: 742 },
+    { label: 'PARALLEL JALEBI', sec: 905 },
+    { label: 'TEENAGE BIRDSONG', sec: 1090 },
+    { label: 'ONLY HUMAN', sec: 1255 },
+  ];
+  const panel = document.getElementById('ytf-setlist');
+  const W = 1000, H = 140, PAD = 36, TOPY = 50;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: String(H), class: 'ytf-tel-svg' });
+  const D = `M${PAD} ${TOPY} Q${W/2} ${H} ${W-PAD} ${TOPY}`;
+  const full = el('path', { d: D, class: 'ytf-tel-full', pathLength: '100' });
+  const done = el('path', { d: D, class: 'ytf-tel-done', pathLength: '100', 'stroke-dasharray': '45 100' });
+  const gNodes = el('g', {}), gNow = el('g', {});
+  svg.append(full, done, gNodes, gNow); panel.appendChild(svg);
+
+  const dj = document.createElement('div'); dj.className = 'ytf-tel-dj';
+  dj.innerHTML = '129 · <span class="ytf-dj-cam ytf-dj-jump">6A</span>'; panel.appendChild(dj);
+
+  const L = full.getTotalLength(), ANCHOR = L * 0.45, PITCH = 152, TRIM = 18;
+  const trim = (s) => s.length > TRIM ? s.slice(0, TRIM - 1).replace(/\s+$/, '') + '…' : s;
+  const offset = 3;                       // 4-я глава — текущая
+  const ap = full.getPointAtLength(ANCHOR);
+  gNow.append(
+    el('line', { x1: ap.x, y1: ap.y - 14, x2: ap.x, y2: ap.y + 14, stroke: '#fff', 'stroke-width': '1.6' }),
+    el('circle', { cx: ap.x, cy: ap.y, r: '5.5', fill: 'none', stroke: '#fff', 'stroke-width': '1.2' })
+  );
+  const cur = Math.round(offset);
+  entries.forEach((e, i) => {
+    const al = ANCHOR + (i - offset) * PITCH;
+    if (al < 3 || al > L - 3) return;
+    const p = full.getPointAtLength(al), p2 = full.getPointAtLength(Math.min(al + 1, L));
+    const ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    const isCur = i === cur, past = i < offset, above = i % 2 === 0;
+    const c = el('circle', { cx: p.x, cy: p.y });
+    if (isCur) c.setAttribute('r', '0');
+    else { c.setAttribute('r', '2.8'); c.setAttribute('fill', past ? '#fff' : 'none'); c.setAttribute('fill-opacity', past ? '.5' : '1'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-opacity', past ? '0' : '.4'); }
+    const dy = above ? -13 : 20, ty = above ? -25 : 32;
+    const nm = el('text', { class: 'ytf-tel-nm', 'text-anchor': 'middle', x: p.x, y: p.y + dy, transform: `rotate(${ang} ${p.x} ${p.y + dy})`, fill: isCur ? '#fff' : (past ? '#777' : '#9a9a9a'), 'font-size': isCur ? '12' : '10' });
+    nm.textContent = isCur ? e.label : trim(e.label);
+    const tm = el('text', { class: 'ytf-tel-tm', 'text-anchor': 'middle', x: p.x, y: p.y + ty, transform: `rotate(${ang} ${p.x} ${p.y + ty})`, fill: isCur ? '#cfcfcf' : (past ? '#555' : '#666') });
+    const h = Math.floor(e.sec / 60), s = e.sec % 60; tm.textContent = h + ':' + String(s).padStart(2, '0');
+    gNodes.append(c, nm, tm);
+  });
+</script>
+</body></html>
